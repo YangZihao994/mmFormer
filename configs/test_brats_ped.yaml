@@ -1,0 +1,33 @@
+resume: "/gaoxieping/yzh/Code/mmformer/ckpts/brats2023_gli_mmformer/model_last.pth"
+
+model:
+  num_cls: 4
+  output_type: "class"
+  modality_order: ["flair", "t1ce", "t1", "t2"]
+  data_parallel: true
+
+test_data:
+  dataset: "brats_preprocessed_npy"
+  root: "/gaoxieping/yzh/Dataset/BraTs_2023_PED/mmformer_npy"
+  split_file: ""
+  modality_order: ["flair", "t1ce", "t1", "t2"]
+  require_metadata: true
+  verbose: false
+
+test:
+  full_modality_only: true
+  use_missing_modality_inference: false
+  enumerate_missing_patterns: false
+  forward_with_mask: true
+  patch_size: 128
+  overlap: 0.5
+  batch_size: 1
+  num_workers: 0
+  output_dir: null
+  metrics_csv: "/gaoxieping/yzh/Code/mmformer/results/brats_ped_metrics.csv"
+  empty_hd95_policy: "diagonal"
+  log_patch_progress: true
+  patch_progress_interval: 1
+
+tta:
+  enabled: false

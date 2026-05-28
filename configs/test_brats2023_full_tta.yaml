@@ -1,0 +1,50 @@
+resume: "/gaoxieping/yzh/Code/mmformer/ckpts/brats2023_gli_mmformer/model_last.pth"
+
+model:
+  num_cls: 4
+  output_type: "class"
+  modality_order: ["flair", "t1ce", "t1", "t2"]
+  data_parallel: true
+
+test_data:
+  dataset: "brats2023_full"
+  root: "/gaoxieping/yzh/Dataset/BraTs_2023_GLI/BraTS2023-GLI-TrainingData"
+  split_file: ""
+  modalities: ["t1", "t1ce", "t2", "flair"]
+  modality_order: ["t1", "t1ce", "t2", "flair"]
+  file_patterns:
+    t1: ["*t1.nii.gz", "*t1n.nii.gz", "*-t1n.nii.gz"]
+    t1ce: ["*t1ce.nii.gz", "*t1c.nii.gz", "*-t1c.nii.gz"]
+    t2: ["*t2.nii.gz", "*t2w.nii.gz", "*-t2w.nii.gz"]
+    flair: ["*flair.nii.gz", "*t2f.nii.gz", "*-t2f.nii.gz"]
+    seg: ["*seg.nii.gz", "*-seg.nii.gz"]
+  verbose: true
+
+test:
+  full_modality_only: true
+  use_missing_modality_inference: false
+  enumerate_missing_patterns: false
+  forward_with_mask: true
+  patch_size: 128
+  overlap: 0.5
+  batch_size: 1
+  num_workers: 0
+  output_dir: "/gaoxieping/yzh/Code/mmformer/preds/brats2023_full_tta"
+
+tta:
+  enabled: true
+  method: "target_stat_selective_lora"
+  steps: 3
+  lr: 0.001
+  lambda_s: 1.0
+  lambda_reg: 0.0001
+  tau_core: 0.3
+  seq_eps: 0.05
+  seq_temperature: 1.0
+  beta_max: 1.0
+  drop_mode: "zero"
+  num_views: 3
+  lora_rank: 4
+  target_lora_modules: ["fusion", "bottleneck", "decoder", "seg_head"]
+  update_bn: false
+  reset_beta_per_case: true

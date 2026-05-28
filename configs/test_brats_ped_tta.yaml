@@ -1,0 +1,91 @@
+resume: "/gaoxieping/yzh/Code/mmformer/ckpts/brats2023_gli_mmformer/model_last.pth"
+
+model:
+  num_cls: 4
+  output_type: "class"
+  modality_order: ["flair", "t1ce", "t1", "t2"]
+  data_parallel: true
+
+test_data:
+  dataset: "brats_preprocessed_npy"
+  root: "/gaoxieping/yzh/Dataset/BraTs_2023_PED/mmformer_npy"
+  split_file: ""
+  modality_order: ["flair", "t1ce", "t1", "t2"]
+  require_metadata: true
+  verbose: false
+
+test:
+  full_modality_only: true
+  use_missing_modality_inference: false
+  enumerate_missing_patterns: false
+  forward_with_mask: true
+  patch_size: 128
+  overlap: 0.5
+  batch_size: 1
+  num_workers: 0
+  output_dir: null
+  metrics_csv: "/gaoxieping/yzh/Code/mmformer/results/brats_ped_tta_metrics.csv"
+  empty_hd95_policy: "diagonal"
+  log_patch_progress: true
+  patch_progress_interval: 1
+
+tta:
+  enabled: true
+  method: "target_stat_selective_lora"
+  steps: 5
+  lr: 0.015
+  lambda_s: 1.0
+  lambda_reg: 0.00001
+  lambda_source_anchor: 0.1
+  tau_core: 0.3
+  seq_eps: 0.05
+  seq_temperature: 1.0
+  beta_max: 2.0
+  drop_mode: "zero"
+  num_views: 2
+  lora_rank: 4
+  lora_init_scale: 0.001
+  lora_delta_ratio: 0.2
+  lora_init_mode: "trainable_zero"
+  lora_alpha: 4.0
+  lora_beta_init: 1.0
+  use_lora: true
+  target_lora_modules: [
+    "decoder_fuse.d1_c1",
+    "decoder_fuse.d1_c2",
+    "decoder_fuse.d1_out",
+    "decoder_fuse.seg_layer",
+    "decoder_fuse.RFM1"
+  ]
+  target_norm_modules: [
+    "decoder_fuse.d1_c1",
+    "decoder_fuse.d1_c2",
+    "decoder_fuse.d1_out",
+    "decoder_fuse.RFM1"
+  ]
+  update_params: "ab_beta"
+  adaptation_scope: "online"
+  lambda_ab_anchor: 1.0
+  lambda_norm_anchor: 1.0
+  max_grad_norm: 1.0
+  update_bn: false
+  reset_beta_per_case: false
+  reset_ab_per_case: false
+  seed: 1024
+  log_progress: true
+  patch_selection: "teacher_foreground"
+  min_tc_proxy_for_update: 0.001
+  source_anchor_mode: "embedded"
+  online_teacher_momentum: 0.99
+  teacher_ensemble_flips: ["h", "w"]
+  max_reliable_entropy: 0.55
+  min_reliable_wt_prob: 0.10
+  min_reliable_fraction_for_update: 0.0001
+  max_pseudo_entropy_for_update: 0.75
+  quality_gate: false
+  quality_gate_mode: "non_worsening"
+  max_entropy_increase: 0.0
+  max_consistency_increase: 0.0
+  max_pseudo_kl_increase: 0.0
+  max_pseudo_mae: 0.15
+  min_quality_improvement: 0.0
